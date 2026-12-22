@@ -3,7 +3,7 @@ import { DataDisplay, Fraction, util, editing, Editable } from "./reactiveDispla
 // import { controlButtons } from "./characterControls.js";
 import { statNames, statToSkillMap, skillToStatMap, skillNames, hitDiceTable, contentEditableValue } from "./globalConsts.js";
 import { ui } from "./characterUiLayer.js";
-import { controlButtons } from "./characterControls.jsx";
+import { controlButtons } from "./characterControls.js";
 
 export default function({ characterData, ownerDisplayName, title}) {
     // document.getElementById("title").innerText = title;
@@ -420,8 +420,12 @@ export default function({ characterData, ownerDisplayName, title}) {
     //#region Death
     // currently characterChanged() is not run anywhere in this code
 
-    editing.ui.special.push(...ui.deathSaves.success);
-    editing.ui.special.push(...ui.deathSaves.fail);
+    // !!!!!!!!!!!!!!!!!!!!!!!!!!!!! currently ui buttons are not in editing.ui.special (because I got rid of that), so they will
+    //                                  be useable if the character is unable even in view only mode. The only other special elements
+    //                                  were the character controls.
+
+    // editing.ui.special.push(...ui.deathSaves.success);
+    // editing.ui.special.push(...ui.deathSaves.fail);
     const killButton = document.getElementById("kill");
     controlButtons.addButton(killButton, true, false);
 
@@ -451,6 +455,8 @@ export default function({ characterData, ownerDisplayName, title}) {
             this.update();
         }
     
+        /// Called on initialization and when death save checkbox is clicked. Updates the visual display of death saves
+        /// (value is changed by caller) and enacts any changes that happen as a result of death saves.
         update() {
             for (let i = 0; i < characterData.deathSaves[this.type]; i++) {
                 this.checkboxes[i].checked = true;
@@ -465,7 +471,7 @@ export default function({ characterData, ownerDisplayName, title}) {
                         // currently trying to figure out if editing or controlButtons should control what happens to special
                         //  inputs during things like death and view only mode.
                         editing.stopEditingAndDisableAllNormal();
-                        controlButtons.
+                        // controlButtons.
                     }
                     else {  
                         document.documentElement.dataset.failedDeathSaves = characterData.deathSaves.fail;
@@ -480,8 +486,12 @@ export default function({ characterData, ownerDisplayName, title}) {
         }
     }
 
+    /// Called when a character becomes dead. Not called when a character is initialized as dead.
     function die() {
         characterData.lifeState = "dead"
+
+        characterData.hp = 0;
+        hp.numerDisplay.update();
 
         // old death deleted hit dice. I imagine that was meant to be death saves, but I am leaving a note just in case that was on purpose
     

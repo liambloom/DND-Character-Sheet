@@ -2,6 +2,7 @@ import React from "./jsx.js";
 import { editing } from "./reactiveDisplay.js";
 import { characterApi, sharingApi } from "./globalConsts.js";
 import { initialLinkSharing, editPermission } from "./loadCharacter.js";
+console.log("cc")
 
 let linkSharing = initialLinkSharing;
 
@@ -40,7 +41,7 @@ export const controlButtons = {
     }
 };
 if (!editPermission) {
-    setTimeout(() => controlButtons.(), 0);
+    // setTimeout(() => controlButtons.(), 0);
 }
 window.controlButtons = controlButtons;
 
